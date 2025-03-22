@@ -1,0 +1,101 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.filter_edit_automate{
+    filter: brightness(0) saturate(100%) invert(86%) sepia(4%) saturate(156%) hue-rotate(181deg) brightness(110%) contrast(101%);
+}
+
+
+.error{
+    color: rgb(233, 68, 68);
+    font-size: 12px;
+    margin: 0 3px;
+    font-weight: 300;
+}
+
+.border-error{
+    border:1px solid rgb(233, 68, 68) !important;
+}
+
+.blue-btn-style{
+    background-color: #0866ff;
+    color: white;
+    border:1px solid #0866ff;
+}
+.blue-btn-style:hover{
+    background-color: transparent;
+    color: #0866ff;
+}
+.disabled-btn-style{
+    background-color: #0866ff33;
+    color: white;
+    border:1px solid transparent;
+}
+
+/*-------- TOASTS ----------*/
+.toast {
+    background-color: #f6fff9;
+    border-color: #48c1b5;
+    color: rgb(34, 34, 34);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    z-index: 999999999;
+    visibility: hidden;
+    opacity: 0;
+    top: 70px;
+    transition: all 0.4s ease-in-out;
+}
+.toast.show{
+    visibility: visible;
+    opacity: 1;
+    top: 100px;
+}
+
+.toast-success{
+    background-color: #f6fff9;
+    border-color: #48c1b5;
+}
+
+.toast-warning{
+    background-color: rgb(255, 179, 179);
+    border-color: rgb(255, 61, 61);
+}
+
+.toast-info{
+    background-color: rgb(255, 179, 179);
+    border-color: rgb(255, 61, 61);
+}
+
+.toast-error{
+    background-color: #fff5f3;
+    border-color: #ff6647;
+}
+
+.toast button {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+}
+/*-------- END TOASTS ----------*/
+
+/*--------skeleton--------*/
+.skeleton {
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+  }
+  
+  @keyframes shimmer {
+    0% {
+      background-position: -200% 0;
+    }
+    100% {
+      background-position: 200% 0;
+    }
+  }
+  /*--------end skeleton--------*/
+  .ant-btn::after {
+    display: none !important;
+  }
