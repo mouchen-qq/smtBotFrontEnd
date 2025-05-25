@@ -7,12 +7,12 @@ import React from 'react'
 export default function Index() {
   return (
     <div className="min-h-screen">
-            <Navbar />
-            <div className="min-h-[calc(100vh-64px)] bg-zinc-100">
-                <div className='container'>
-                  <AccountList />
-                </div>{/*  ------END CONTAINER------- */}
+        <Navbar />
+        <div className="min-h-[calc(100vh-64px)] bg-zinc-100">
+            <div className='container'>
+              <AccountList />
             </div>
         </div>
+    </div>
   )
 }

@@ -2,7 +2,12 @@
 
 import ApiCore from "@/utils/api/apiCore";
 import { API_ENDPOINTS } from "@/utils/api/endpoints";
-import { useQuery } from "@tanstack/react-query";
+import { QueryClient, useInfiniteQuery, useQuery } from "@tanstack/react-query";
+
+interface FbUserListParams {
+  nextPage?:string;
+  isModalOpen:boolean;
+}
 
 const getUser = async () => {
     const url = API_ENDPOINTS.ME;
@@ -20,18 +25,24 @@ const useMeQuery = (token : any) => {
 }
 
 
-const getFbUserList = async () => {
-  const url = API_ENDPOINTS.USER_FACEBOOK_PAGES_LIST;
+const getFbUserList = async (pageParam:string) => {
+
+  const url = `${API_ENDPOINTS.USER_FACEBOOK_PAGES_LIST}?next=${pageParam}`;
   const { data } = await ApiCore.request(url);
   return data;
 }
 
-const useFbUserListQuery = (enabled: boolean) => {
-  return useQuery({
+
+const useFbPageListQuery = (params : FbUserListParams) => {
+  
+  return useInfiniteQuery({
     queryKey: [API_ENDPOINTS.USER_FACEBOOK_PAGES_LIST],
-    queryFn: getFbUserList,
-    enabled: !!enabled
+    queryFn: ({ pageParam = '' }) => getFbUserList(pageParam),
+    initialPageParam: '',
+    getNextPageParam: (item) => item?.paging ? item.paging.after : undefined,//
+    enabled: !!params.isModalOpen,
   })
 }
 
-export {useMeQuery, useFbUserListQuery};
+
+export {useMeQuery, useFbPageListQuery};

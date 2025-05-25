@@ -14,6 +14,7 @@ const ReactQueryProvider: React.FC<HydrationProps> = ({ children, dehydratedStat
     defaultOptions: {
       queries: {
         refetchOnWindowFocus: false,
+        retry: false,
       },
     },
   }));

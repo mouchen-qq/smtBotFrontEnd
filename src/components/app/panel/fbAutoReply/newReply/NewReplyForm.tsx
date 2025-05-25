@@ -10,41 +10,91 @@ import PostSection from './PostSection';
 import CommentSection from './CommentSection';
 import { Button, Input } from 'antd';
 import Spinner from '@/components/ui/Spinner';
-import { NewAutoReplyProps } from '@/utils/types';
+import { AccountItem, NewAutoReplyProps } from '@/utils/types';
 import { cancelEnterSubmit } from '@/utils/Helpers';
+import { usePanelContext } from '@/providers/PanelProvider';
+import ReplyTexts from './ReplyTexts';
+import toast from 'react-hot-toast';
+import { useRouter } from 'next/navigation';
+import { ROUTES } from '@/utils/routes';
+import SettingSection from './SettingSection';
 
 const validationSchema = Yup.object().shape({
-  // name: Yup.string().required("Name is required"),
-  // post_replies: Yup.string().oneOf(["all", "specific"]).required("Required"),
-  // comment_replies: Yup.string().oneOf(["all", "specific"]).required("Required"),
-  // active: Yup.boolean(),
-  // posts: Yup.array().when("post_replies", {
-  //   is: "specific",
-  //   then: (schema) => schema.min(1, "At least one post is required"),
-  //   otherwise: (schema) => schema.notRequired(),
-  // }),
-  // keywords: Yup.array().when("comment_replies", {
-  //   is: "specific",
-  //   then: (schema) => schema.min(1, "At least one keyword is required"),
-  //   otherwise: (schema) => schema.notRequired(),
-  // }),
-  // replies: Yup.array().min(1, "At least one reply is required"),
+  name: Yup.string().required("Title is required"),
+  post_replies: Yup.string().oneOf(["all", "specific"]).required("Required"),
+  comment_replies: Yup.string().oneOf(["all", "specific"]).required("Required"),
+  posts: Yup.array().when("post_replies", {
+    is: "specific",
+    then: (schema) => schema.min(1, "At least one post is required"),
+    otherwise: (schema) => schema.notRequired(),
+  }),
+  keywords: Yup.array().when("comment_replies", {
+    is: "specific",
+    then: (schema) => schema.min(1, "At least one keyword is required"),
+    otherwise: (schema) => schema.notRequired(),
+  }),
+  replies: Yup.array().when("enable_replies", {
+    is: true,
+    then: (schema) => schema.min(1, "At least one reply is required"),
+    otherwise: (schema) => schema.notRequired(),
+  }),
 });
 
+const getInitialFormValues = (accountData: AccountItem | null) => ({
+  account: accountData?.tracking,
+  name: "",
+  post_replies: "all",
+  comment_replies: "all",
+  like_comment: true,
+  enable_replies:false,
+  delay_between_replies: {
+    enabled: true,
+    value: 1,
+    selected: 'seconds',
+  },
+  posts: [],
+  keywords: [],
+  replies: [""],
+  settings: {
+    enable_multi_reply_same_user: 'false',
+    enable_reply_to_reply: 'false',
+  }
+});
 
+interface NewReplyFormProps {
+  formData?: NewAutoReplyProps;
+  refetch?: () => void;
+}
 
-export default function NewReplyForm() {
+const NewReplyForm:React.FC<NewReplyFormProps> = ({
+  formData,
+  refetch
+}) => {
+
+  const { accountData } = usePanelContext();
+
+  const initialFormValues = formData ? formData : getInitialFormValues(accountData);
 
   const t = useTranslations();
+  const router = useRouter();
 
-  const { mutate: newAutoReply, isPending: loading } = UseCustomMutation(API_ENDPOINTS.FB_AUTO_REPLY_NEW); 
+  const urlAutoReply = formData ? 
+    `${API_ENDPOINTS.FB_AUTO_REPLY_LIST}/${accountData?.tracking}/${formData?.id}` 
+    : API_ENDPOINTS.FB_AUTO_REPLY_NEW(accountData?.tracking || '');
+
+  const { mutate: submitAutoReply, isPending: loading } = UseCustomMutation(urlAutoReply); 
 
   const handleSubmit = (values: NewAutoReplyProps, { setErrors }: FormikHelpers<NewAutoReplyProps>) => {
 
-    newAutoReply(values,
+    submitAutoReply(values,
         {
             onSuccess: ({data}) => {
-              
+              toast.success(data?.message);
+              refetch?.();
+
+              setTimeout(() => {
+                router.push(`/${accountData?.tracking}${ROUTES.FB_AUTO_REPLY}`);
+              }, 500);
 
             },
             onError: (error: any) => {
@@ -53,64 +103,68 @@ export default function NewReplyForm() {
         }
     )
   }
-
   
-
   return (
     <>
         <Formik
-            initialValues={{
-              name: "",
-              post_replies: "all",
-              comment_replies: "all",
-              posts: [],
-              keywords: [],
-              replies: [""],
-            }}
+            initialValues={initialFormValues}
             validationSchema={validationSchema}
             validateOnChange={false}
             validateOnBlur={false}
             onSubmit={handleSubmit}>
-                {({values, setFieldValue}) => (
+                {({values, setFieldValue, errors, touched}) => (
                     <Form>
-                      <div className='flex justify-between items-center mb-5'>
-                          <h3 className='text-2xl font-semibold text-gray-800'>New auto reply</h3>
-                          <Button
-                            type="primary"
-                            icon={<i className="ri-save-3-line text-lg"></i>}
-                            loading={loading && { icon: <Spinner ClassNames='w-5 h-5 mt-1' /> }}
-                            className='bg-mainColor px-4'
-                            size='large'
-                            htmlType='submit'
-                          >
-                            Save
-                          </Button>
-                      </div>
-                      <div className='bg-white p-4 rounded-xl'>
-                        <div className='form_input mb-5'>
-                            <label htmlFor="" className='text-xs'>Automation Name</label>
-                            <Input 
-                              name='name' 
-                              placeholder="Automation name" 
-                              size="large" 
-                              value={values.name} 
-                              onChange={(e) => setFieldValue("name", e.target.value)} 
-                              onKeyDown={cancelEnterSubmit}
-                            />
-                            <ErrorMessage name="name" component="p" className="text-red-500 text-xs" />
-                        </div>
-                        <PostSection 
-                          values={values} 
-                          setFieldValue={setFieldValue} 
+                    
+                    <div className='flex justify-between items-center mb-5'>
+                        <h3 className='text-2xl font-semibold text-gray-800'>{formData ? 'Edit auto reply' : 'New auto reply'}</h3>
+                        <Button
+                          type="primary"
+                          icon={<i className="ri-save-3-line text-lg"></i>}
+                          loading={loading && { icon: <Spinner ClassNames='w-5 h-5 mt-1' /> }}
+                          className='bg-mainColor px-4'
+                          size='large'
+                          htmlType='submit'
+                        >
+                          Save
+                        </Button>
+                    </div>
+                    {/* TITLE SECTION*/}
+                    
+                    <div className='bg-white p-3 rounded-xl mb-3'>
+                        <h3 className='text-lg font-light text-zinc-800 mb-1 flex items-center gap-1'><i className="ri-signpost-fill"></i>TITLE</h3>
+                        <Input 
+                          name='name' 
+                          placeholder="Insert title" 
+                          size="large" 
+                          value={values.name} 
+                          onChange={(e) => setFieldValue("name", e.target.value)} 
+                          onKeyDown={cancelEnterSubmit}
                         />
-                        <CommentSection 
-                          values={values} 
-                          setFieldValue={setFieldValue} 
-                        />
-                      </div>
-                    </Form>
+                        <ErrorMessage name="name" component="p" className="text-red-500 text-xs" />
+                    </div>
+                    <PostSection 
+                      formValues={values} 
+                      setFieldValue={setFieldValue} 
+                    />
+                    <CommentSection 
+                        values={values} 
+                        setFieldValue={setFieldValue} 
+                      />
+                    <ReplyTexts 
+                      formValues={values} 
+                      setFieldValue={setFieldValue}
+                      errors={errors}
+                      touched={touched}
+                    />
+                    <SettingSection 
+                      formValues={values} 
+                      setFieldValue={setFieldValue}
+                      />
+                  </Form>
                 )}
         </Formik>
     </>
   )
 }
+
+export default NewReplyForm;

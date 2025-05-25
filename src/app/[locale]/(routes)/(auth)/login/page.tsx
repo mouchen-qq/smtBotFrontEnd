@@ -9,7 +9,7 @@ export default function Index() {
 
     const t = useTranslations()
 
-  return (
+  return ( 
     <div className='bg-white'>
         <div className=''>
             <div className='grid md:grid-cols-2 gap-3 md:h-screen'>
@@ -27,7 +27,7 @@ export default function Index() {
                     </div>
                 </div>
                 <div className='p-3'>
-                <span className='text-xs text-zinc-600'>© 2030, SmtPlus - Privacy policy</span>
+                <span className='text-xs text-zinc-600'>© {new Date().getFullYear()}, SmtPlus - Privacy policy</span>
                 </div>
             </div>
         </div>

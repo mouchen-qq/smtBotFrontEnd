@@ -52,7 +52,7 @@ export default function SelectAccount() {
 
   return (
     <div className='relative mb-6' ref={dropdownRef}>
-        <div onClick={toggleMenuDisplay} className='border border-zinc-300 hover:bg-zinc-100 duration-200 px-1.5 py-1 rounded-lg flex gap-2 items-center justify-between cursor-pointer'>
+        <div onClick={toggleMenuDisplay} className='border border-mainColor/20 hover:bg-zinc-100 duration-200 px-1.5 py-1 rounded-lg flex gap-2 items-center justify-between cursor-pointer'>
             <div className='flex gap-1.5 items-center'>
                 <img src={accountData?.image} alt={accountData?.title} className='w-9 h-9 rounded-md' />
                 <div>
@@ -60,16 +60,16 @@ export default function SelectAccount() {
                     <span className='text-xs'>{accountData?.title}</span>
                 </div>
             </div>
-            <span className='border border-zinc-300 bg-white rounded-full w-5 h-5 flex justify-center items-center'>
+            <span className={`w-5 h-5 flex justify-center items-center ${isMenuOpen ? 'rotate-180' : ''}`}>
                 <i className="ri-arrow-down-s-line"></i>
             </span>
         </div>
         <div className={`z-[1] max-h-[250px] absolute w-72 bg-white p-2 left-0 mt-1 rounded-xl shadow-lg overflow-hidden duration-200 ${ isMenuOpen ? 'visible opacity-100' : 'invisible opacity-0'}`}>
-            <div className='mb-2 flex justify-end'>
+            <div className='mb-1 flex justify-end'>
                 <Link href={ROUTES.ACCOUNTS}>
-                    <span className='inline-flex items-center gap-1 text-mainColor hover:border-b hover:duration-200 border-mainColor text-sm'>
-                        See All 
-                        <ArrowUpRightIcon className="h-4 w-4" />
+                    <span className='inline-flex items-center gap-1 text-mainColor group border-mainColor'>
+                        <span className='group-hover:underline text-sm'>See All</span>
+                        <ArrowUpRightIcon className="h-3 w-3" />
                     </span>
                 </Link>
             </div>
@@ -81,7 +81,7 @@ export default function SelectAccount() {
                         type="search" 
                         id="default-search" 
                         autoComplete='off' 
-                        className="bg-zinc-100 pl-12 pr-4 py-2.5 text-sm rounded-xl w-full outline-none focus:border border-blue-700" 
+                        className="bg-zinc-200 pl-12 pr-4 py-2.5 text-sm rounded-xl w-full outline-none" 
                         placeholder="Search"
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}    
@@ -92,14 +92,19 @@ export default function SelectAccount() {
                     accounts && accounts.pages.map((page, i) => (
                         <React.Fragment key={i}>
                             {page.data.map((account: AccountItem, index:number) => (
-                                <a href={`/${account.tracking}${ROUTES.PANEL}`} key={index} className='p-2 hover:bg-zinc-100 rounded-lg block'>
+                                <Link 
+                                    key={index}
+                                    href={`/${account.tracking}${ROUTES.PANEL}`}
+                                    onClick={() => window.location.href = `/${account.tracking}${ROUTES.PANEL}`} 
+                                    className='p-2 hover:bg-zinc-100 rounded-lg block'
+                                >   
                                     <div className='flex gap-1.5 items-center'>
                                         <img src={account.image} alt={account.title} className='w-9 h-9 rounded-md' />
                                         <div>
                                             <span className='text-sm'>{account.title}</span>
                                         </div>
                                     </div>
-                                </a>
+                                </Link>
                             ))}
                         </React.Fragment>
                     ))

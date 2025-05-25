@@ -28,19 +28,20 @@ const TagInput: React.FC<TagInputProps> = ({tags, setFieldValue}) => {
   };
 
   return (
-    <div className=''>
+    <div className='mt-3'>
+      <label htmlFor="" className='text-blue-500 text-xs'>Press Enter to add a keyword</label>
       <Input
         value={inputValue}
         onChange={handleInputChange}
         onPressEnter={handleInputConfirm}
         onBlur={handleInputConfirm}
-        placeholder="Press Enter to add tag"
+        placeholder="Press Enter to add kayword"
         size="large"
         className='mb-2'
         onKeyDown={cancelEnterSubmit}
       />
       {tags.length > 0 &&
-        <div className='bg-gray-100 p-2 rounded-xl mb-2'>
+        <div className='bg-gray-100 p-2 rounded-xl'>
             <span className="uppercase text-xs text-gray-600 block mb-1">Keywords</span>
             {tags.map((tag) => (
             <Tag

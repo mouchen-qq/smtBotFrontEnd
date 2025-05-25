@@ -1,5 +1,5 @@
 "use client";
-import React from 'react'
+import React, { useState } from 'react'
 import AccountCard from './AccountCard';
 import { AccountItem } from '@/utils/types';
 import Button from '@/components/ui/Button';
@@ -9,16 +9,24 @@ import AddAccount from '../addAccount/AddAccount';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/solid';
 import AccountListSkeleton from '@/components/skeleton/account/AccountListSkeleton';
 
-const initialFilter = {
-    search: '',
-    page: "1",
-}
+
 
 export default function AccountList() {
     
     const t = useTranslations();
 
-    const {data:accounts, isLoading : loading, fetchNextPage, hasNextPage, isFetchingNextPage, refetch} = useAccountsListQuery(initialFilter);
+    const [search, setSearch] = useState<string>('');
+
+    const initialFilter = {
+        search: search,
+        page: "1",
+    }
+
+    const {data:accounts, isLoading : loading, fetchNextPage, hasNextPage, isFetchingNextPage, refetch, error} = useAccountsListQuery(initialFilter);
+
+    // if (error) {
+    //     return 'something happen contact support!'
+    // }
 
     if (accounts && !accounts?.pages[0].has_accounts) {
         return (
@@ -26,43 +34,44 @@ export default function AccountList() {
                 <h3 className='text-3xl font-semibold mb-3'>Create Your First Account!</h3>
                 <p className='text-sm text-zinc-600'>Welcome! It seems like you're new here—let's create your first account.</p>
                 <div className='flex justify-center py-6'>
-                    <AddAccount refetchAccounrList={refetch}/>
+                    <AddAccount refetchAccountList={refetch}/>
                 </div>
             </div>
         )
     }
 
     return (
-        <div className='accounts_data'>
-            
+        <div className='accounts_data'>   
+            <div className='pt-10 pb-7 flex justify-end gap-2'>
+                <div className="relative">
+                    <div className="absolute inset-y-0 left-1 flex items-center ps-3 pointer-events-none">
+                        <MagnifyingGlassIcon className="h-5 w-5 text-gray-500" />
+                    </div>
+                    <input 
+                        type="search" 
+                        id="default-search" 
+                        autoComplete='off' 
+                        className="bg-zinc-200  pl-12 pr-4 h-[44px] text-sm rounded-xl md:w-96 w-full outline-none" 
+                        placeholder="Search" 
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}   
+                    />
+                </div>
+                <AddAccount refetchAccountList={refetch}/>
+            </div>  
+            <div className='grid grid-cols-[50%,20%,20%,10%] py-3 text-zinc-600 text-sm font-semibold'>
+                <div></div>
+                <div>Type</div>
+                <div>Date added</div>
+                <div className='text-center'>Actions</div>
+            </div>
             {!loading ?
-                    accounts?.pages?.some(page => page.data.length > 0) ? 
+                    accounts?.pages?.some(page => page?.data?.length > 0) ? 
                         <>
-                            <div className='pt-10 pb-7 flex justify-end gap-2'>
-                                <div className="relative">
-                                    <div className="absolute inset-y-0 left-1 flex items-center ps-3 pointer-events-none">
-                                        <MagnifyingGlassIcon className="h-5 w-5 text-gray-500" />
-                                    </div>
-                                    <input 
-                                        type="search" 
-                                        id="default-search" 
-                                        autoComplete='off' 
-                                        className="bg-zinc-200  pl-12 pr-4 h-[44px] text-sm rounded-xl md:w-96 w-full outline-none" 
-                                        placeholder="Search"    
-                                    />
-                                </div>
-                                <AddAccount refetchAccounrList={refetch}/>
-                            </div>
-                            <div className='grid grid-cols-[50%,20%,20%,10%] py-3 text-zinc-600 text-sm font-semibold'>
-                                <div></div>
-                                <div>Type</div>
-                                <div>Date added</div>
-                                <div className='text-center'>Actions</div>
-                            </div>
                             {accounts.pages.map((page, i) => (
                                 <React.Fragment key={i}>
                                     {page.data.map((account: AccountItem, i:number) => (
-                                        <AccountCard key={i} data={account} />
+                                        <AccountCard key={i} account={account} refetch={refetch} />
                                     ))}
                                 </React.Fragment>
                             ))}

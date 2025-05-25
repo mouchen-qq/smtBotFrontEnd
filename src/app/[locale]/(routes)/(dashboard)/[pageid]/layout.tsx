@@ -4,7 +4,7 @@ import { PanelProvider } from '@/providers/PanelProvider';
 import React from 'react'
 
 interface paramsProps {
-  pageid:number
+  pageid:string
 }
 
 export default function Layout({

@@ -1,9 +1,16 @@
 "use client";
 import { LogoutSvg } from '@/components/ui/icons/LogoutSvg';
 import { UserSvg } from '@/components/ui/icons/UserSvg';
+import Skeleton from '@/components/ui/Skeleton';
 import { useProfile } from '@/providers/ProfileProvider';
+import { API_ENDPOINTS } from '@/utils/api/endpoints';
+import { AUTH_TOKEN } from '@/utils/constants';
+import UseCustomMutation from '@/utils/hook/useMutation';
+import { ROUTES } from '@/utils/routes';
 import { ChevronDownIcon } from '@heroicons/react/24/solid';
+import { useRouter } from 'next/navigation';
 import React, { useState } from 'react';
+import Cookies from "js-cookie";
 
 export default function Navbar() {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -12,7 +19,25 @@ export default function Navbar() {
         setIsMenuOpen(!isMenuOpen);
     };
 
+    
+    const router = useRouter();
+
     const { profileData } = useProfile()
+
+    const { mutate: logout } = UseCustomMutation(API_ENDPOINTS.LOGOUT);
+  
+    const handleLogout = () => {
+      const values = {};
+      logout(values,
+        {
+          onSuccess: () => {
+            Cookies.remove(AUTH_TOKEN);
+            router.push(ROUTES.LOGIN);
+          },
+        }
+      );
+  
+    }
 
     return (
         <div className="bg-white flex justify-between px-6 h-16 items-center">
@@ -30,12 +55,19 @@ export default function Navbar() {
                 <li className="flex items-center gap-2 cursor-pointer relative">
                     <div className='relative' onClick={toggleMenu}>
                         <div className='flex items-center gap-1 hover:opacity-80'>
-                            <div>
-                                <span className='w-2.5 h-2.5 rounded-full bg-green-500 block absolute bottom-[3px]'></span>
-                                <div className='w-10 h-10 rounded-full overflow-hidden'>
-                                    <img className='w-full h-full' src={profileData?.avatar} alt="" />
+                            {profileData ? 
+                            (
+                                <div>
+                                    <span className='w-2.5 h-2.5 rounded-full bg-green-500 block absolute bottom-[3px]'></span>
+                                    <div className='w-10 h-10 rounded-full overflow-hidden'>
+                                        <img className='w-full h-full' src={profileData?.avatar} alt="" />
+                                    </div>
                                 </div>
-                            </div>
+                            ) : (
+                                <Skeleton classess='w-10 h-10 rounded-full' />     
+                            )
+                            }
+                            
                             <ChevronDownIcon className="h-4 w-4 text-zinc-800" />
                         </div>
                         <div className={`z-[1] absolute w-56 bg-white p-2 right-0 mt-4 rounded-3xl shadow-lg overflow-hidden duration-200 ${ isMenuOpen ? 'visible opacity-100' : 'invisible opacity-0'}`}>
@@ -44,7 +76,7 @@ export default function Navbar() {
                                     <UserSvg classNames='h-6' />
                                     Account setting
                                 </li>
-                                <li className='flex items-center gap-2 p-3 opacity-70 hover:opacity-100 hover:font-semibold hover:bg-zinc-100 rounded-2xl'>
+                                <li onClick={() => handleLogout()} className='flex items-center gap-2 p-3 opacity-70 hover:opacity-100 hover:font-semibold hover:bg-zinc-100 rounded-2xl'>
                                     <LogoutSvg classNames='h-5' />
                                     Logout
                                 </li>

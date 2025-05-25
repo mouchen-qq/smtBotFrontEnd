@@ -10,7 +10,7 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        mainColor: '#0866ff',
+        mainColor: '#2d74ff',
         secondColor : '#132f7f'
       },
     },

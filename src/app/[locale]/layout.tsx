@@ -32,7 +32,7 @@ export default async function LocaleLayout({
       <body className={poppins.className}>
         <Providers>
             <Toaster
-                position="top-right"
+                position="top-center"
                 reverseOrder={false}
                 toastOptions={{
                   style: { fontSize: "14px" }

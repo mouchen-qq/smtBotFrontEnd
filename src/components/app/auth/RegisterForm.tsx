@@ -8,9 +8,10 @@ import { ROUTES } from '@/utils/routes'
 import { RegisterFormValues } from '@/utils/types';
 import { emailSchema, passwordSchema, requiredSchema, YupObject } from '@/utils/validation/validationSchemas'
 import { Input } from 'antd';
-import { Form, Formik, FormikHelpers } from 'formik'
+import { ErrorMessage, Form, Formik, FormikHelpers } from 'formik'
 import { useTranslations } from 'next-intl';
 import React from 'react'
+import toast from 'react-hot-toast';
 
 export default function RegisterForm() {
     const t = useTranslations();
@@ -24,6 +25,9 @@ export default function RegisterForm() {
         signIN(values,
             {
                 onSuccess: async ({data}) => {
+                    
+                    toast.success(data.message);
+
                     setAuthCredentials(data?.token, data?.role);
                     
                     refetch();
@@ -36,7 +40,7 @@ export default function RegisterForm() {
                     if (error.response) {
                         const { status, data } = error.response;
                         if (data?.message) {
-                            alert(data.message);
+                            toast.error(data.message);
                         } else if (status === 422 && data?.errors) {
                             const formattedErrors = Object.keys(data.errors).reduce((acc, field) => {
                                 acc[field] = data.errors[field].join(', ');
@@ -44,7 +48,7 @@ export default function RegisterForm() {
                             }, {} as Record<string, string>);
                             setErrors(formattedErrors);
                         } else {
-                            alert(t('Something went wrong, please try again'));
+                            toast.error(t('Something went wrong, please try again'));
                         }
                     }
                 },
@@ -70,7 +74,10 @@ export default function RegisterForm() {
                 {({values, setFieldValue}) => (
                     <Form>
                         <div className="form-input mb-3">
-                            <label htmlFor="name" className='text-sm text-zinc-600'>{t('Full name')}</label>
+                            <label htmlFor="name" className='text-sm text-zinc-600 flex items-center gap-1'>
+                                {t('Full name')}
+                                <ErrorMessage name="name" component="p" className="text-red-500 text-xs" />
+                            </label>
                             <Input
                                 type="name" 
                                 name="name" 
@@ -80,7 +87,10 @@ export default function RegisterForm() {
                              />
                         </div>
                         <div className="form-input mb-3">
-                            <label htmlFor="email" className='text-sm text-zinc-600'>{t('Email')}</label>
+                            <label htmlFor="name" className='text-sm text-zinc-600 flex items-center gap-1'>
+                                {t('Email')}
+                                <ErrorMessage name="email" component="p" className="text-red-500 text-xs" />
+                            </label>
                             <Input 
                                 type="email" 
                                 name="email" 
@@ -90,7 +100,10 @@ export default function RegisterForm() {
                                 />
                         </div>
                         <div className="form-input mb-2">
-                            <label htmlFor="password" className='text-sm text-zinc-600'>{t('Password')}</label>
+                            <label htmlFor="name" className='text-sm text-zinc-600 flex items-center gap-1'>
+                                {t('Password')}
+                                <ErrorMessage name="password" component="p" className="text-red-500 text-xs" />
+                            </label>
                             <Input.Password
                                 type='password'
                                 placeholder={t('Enter your password')}
@@ -99,10 +112,10 @@ export default function RegisterForm() {
                             />
                         </div>
                         <div className='text-xs mb-3'>
-                            by clicking sign up you agree to the Terms and conditions
+                            {t('by clicking sign up you agree to the Terms and conditions')}
                         </div>
                         <Button type='submit' size='md' OtherClass='w-full mt-10' loading={loading}>
-                            Sign up
+                            {t('Sign up')}
                         </Button>
                     </Form>
                 )}

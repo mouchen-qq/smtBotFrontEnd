@@ -1,9 +1,8 @@
-import { Select, Switch } from 'antd';
+import { Select } from 'antd';
 import React from 'react'
 import TagInput from './TagsInput';
 import { NewAutoReplyProps } from '@/utils/types';
 import { FormikHelpers } from 'formik';
-import ReplyTexts from './ReplyTexts';
 
 interface CommentSectionProps {
   values: NewAutoReplyProps;
@@ -13,13 +12,9 @@ interface CommentSectionProps {
 const CommentSection:React.FC<CommentSectionProps> = ({values, setFieldValue}) => {
     
     return (
-        <div>
-        <div className='mb-3 flex gap-3 items-center '>
-            <span className="uppercase text-xs text-gray-600 block flex-none">Comments </span>
-            <span className='border-b border-gray-300 w-full'></span>
-        </div>
-        <div className='mb-3'>
-                <label className='text-sm rtl:ml-1 ltr:mr-1'>Reply to:</label>
+        <div className='bg-white p-3 rounded-xl mb-3'>
+            <div className='flex items-center gap-2'>
+                <h3 className='text-lg font-light text-zinc-800 flex items-center gap-1'><i className="ri-chat-smile-ai-fill"></i>COMMENTS</h3>
                 <Select
                     defaultValue={values.comment_replies}
                     style={{ width: 160 }}
@@ -29,14 +24,8 @@ const CommentSection:React.FC<CommentSectionProps> = ({values, setFieldValue}) =
                         { value: 'specific', label: 'Specific Keywords' },
                     ]}
                 />
-                
             </div>
             {values.comment_replies == 'specific' && <TagInput tags={values.keywords} setFieldValue={setFieldValue} />}
-            <ReplyTexts replies={values.replies} setFieldValue={setFieldValue} />
-            <div className='mb-3 flex items-center gap-1'>
-                <Switch defaultChecked />
-                <label className='text-sm'>Like Comment</label>
-            </div>
         </div>
     )
 }

@@ -19,16 +19,16 @@
 }
 
 .blue-btn-style{
-    background-color: #0866ff;
+    background-color: #2c6acf;
     color: white;
-    border:1px solid #0866ff;
+    border:1px solid #2c6acf;
 }
 .blue-btn-style:hover{
     background-color: transparent;
-    color: #0866ff;
+    color: #2c6acf;
 }
 .disabled-btn-style{
-    background-color: #0866ff33;
+    background-color: #2c6acf33;
     color: white;
     border:1px solid transparent;
 }
@@ -95,7 +95,18 @@
       background-position: 200% 0;
     }
   }
-  /*--------end skeleton--------*/
-  .ant-btn::after {
+/*--------end skeleton--------*/
+.ant-btn::after {
     display: none !important;
-  }
+}
+.sidebar-list li a{
+    border-radius: 13px !important;
+}
+.sidebar-list li .active{
+    background-color: #2c6acf !important;
+    color: white !important;
+    padding: 10px 10px !important;
+}
+.sidebar-list li .active svg{
+    filter: invert(1);
+}

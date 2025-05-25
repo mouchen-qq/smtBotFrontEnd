@@ -13,7 +13,6 @@ interface PanelContextType {
 const PanelContext = createContext<PanelContextType | undefined>(undefined);
 
 export const PanelProvider = ({ children, pageid }: { children: ReactNode, pageid: string }) => {
-
   const { data, isPending, error } = useAccountQuery(pageid);
 
   const [accountData, setAccountData] = useState<AccountItem | null>(null);
@@ -40,6 +39,9 @@ export const PanelProvider = ({ children, pageid }: { children: ReactNode, pagei
     return <MainLoader />;
   }
 
+  if (!accountData) {
+    return null;
+  }
 
   return (
     <PanelContext.Provider value={{accountData}}>
