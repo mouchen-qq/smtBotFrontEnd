@@ -58,15 +58,16 @@ const FacebookPagesModal:React.FC<FacebookPagesModalProps> = ({isModalOpen, setI
     return (
         <>
             <Modal
+                style={{ top: 20 }}
                 open={isModalOpen}
-                title={<div className='flex items-center gap-1'> <i className="ri-facebook-box-fill text-3xl text-mainColor"></i> <h3 className='text-xl font-semibold'>Connect Facebook Page</h3> </div>}
+                title={<div className='flex items-center gap-1'> <i className="ri-facebook-box-fill text-3xl text-mainColor"></i> <h3 className='text-xl font-semibold'>{t('Connect Facebook Page')}</h3> </div>}
                 onOk={handleOk}
                 onCancel={handleCancel}
                 footer={false}
             >       
                     <>
                         <div 
-                        className='max-h-[500px] overflow-y-auto my-5'
+                        className='max-h-[400px] overflow-y-auto my-5'
                         ref={popoverContentRef}
                         onScroll={handleScroll}
                         >
@@ -84,7 +85,7 @@ const FacebookPagesModal:React.FC<FacebookPagesModalProps> = ({isModalOpen, setI
                                         ))
                                     :
                                     <div className='text-center text-sm py-10'>
-                                        {t('No data found')}
+                                        {t('No Data Found!')}
                                     </div>
                                 :
                                     Array(4).fill(null).map((_,index) => (

@@ -1,5 +1,6 @@
 "use client";
 import Button from '@/components/ui/Button'
+import { useRouter } from '@/i18n/routing';
 import { useProfile } from '@/providers/ProfileProvider';
 import { API_ENDPOINTS } from '@/utils/api/endpoints';
 import { setAuthCredentials } from '@/utils/auth';
@@ -17,7 +18,7 @@ import toast from 'react-hot-toast';
 export default function LoginForm() {
     const t = useTranslations();
     const { refetch } = useProfile();
-    
+
     const { mutate: signIN, isPending: loading } = UseCustomMutation(API_ENDPOINTS.LOGIN); 
 
     const handleSubmit = (values: LoginFormValues, { setErrors }: FormikHelpers<LoginFormValues>) => {
@@ -97,10 +98,10 @@ export default function LoginForm() {
                             />
                         </div>
                         <div className='flex justify-end mb-3'>
-                            <Link href={ROUTES.FORGET_PASSWORD} className='text-xs underline text-mainColor hover:text-blue-400'>Forget Password?</Link>
+                            <Link href={ROUTES.FORGET_PASSWORD} className='text-xs underline text-mainColor hover:text-blue-400'>{t('Forget Password?')}</Link>
                         </div>
                         <Button type='submit' size='md' OtherClass='w-full' loading={loading}>
-                            Login
+                            {t('Login')}
                         </Button>
                     </Form>
                 )}

@@ -1,57 +1,108 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { ROUTES } from './utils/routes';
+import { NextRequest, NextResponse } from 'next/server';
 import createMiddleware from 'next-intl/middleware';
-import { AUTH_TOKEN} from './utils/constants';
 import { routing } from './i18n/routing';
+import { AUTH_TOKEN} from './utils/constants';
+import { ROUTES } from './utils/routes';
 
-function getTokenData(request: NextRequest) {
-  const authCookie = request.cookies.get(AUTH_TOKEN)?.value;
-  if (!authCookie) return {};
 
-  try {
-    return JSON.parse(authCookie) || {};
-  } catch (error) {
-    console.error('Error parsing auth cookie', error);
-    return {};
-  }
+// Define the paths that are accessible without authentication.
+// These should be the *unprefixed* paths (e.g., '/login', not '/en/login').
+// You can use exact strings or regular expressions for more flexibility.
+const publicRoutes = [
+  //ROUTES.HOME,
+  ROUTES.LOGIN,
+  ROUTES.SIGN_IN,
+  ROUTES.FORGET_PASSWORD,
+ // ROUTES.PRIVACY_POLICY,
+];
+
+// Define the path to redirect to if an unauthenticated user tries to access a private route.
+const PRIVATE_ROUTES_REDIRECT_TO = ROUTES.LOGIN;
+
+// Define the path to redirect to if an authenticated user tries to access an authentication-related public route.
+const AUTHED_ROUTES_REDIRECT_TO = ROUTES.ACCOUNTS;
+
+
+/**
+ * Checks if a given pathname (without locale prefix) is a public route.
+ * @param pathname The path to check (e.g., '/login').
+ * @returns True if the path is public, false otherwise.
+ */
+function isPublicRoute(pathname: string, locale:string): boolean {
+  return publicRoutes.some(route => {
+    if (typeof route === 'string') {
+      return pathname === `/${locale}${route}`;
+    }
+    return false;
+  });
 }
 
+// --- Next-intl Middleware Creation ---
+
+// Create the next-intl middleware instance using your defined routing.
 const handleI18nRouting = createMiddleware(routing);
- 
+
+// --- Main Middleware Function ---
+
 export default async function middleware(request: NextRequest) {
-  const url = request.nextUrl.clone();
+  // 1. Let next-intl handle the initial request processing.
+  // This will set headers like 'x-middleware-rewrite' and 'x-middleware-request-x-next-intl-locale'.
   const response = handleI18nRouting(request);
-  const token = request.cookies.has(AUTH_TOKEN);
-  const defaultLocale = routing.defaultLocale;
-  // const session = request.cookies.get('next-auth.session-token');
-  // if (!session) {
-  //   return NextResponse.redirect(new URL('/login', request.url));
-  // }
-  //   const rewrittenPath = response.headers.get('x-middleware-rewrite'); 
-  //   const detectedLocale = response.headers.get('x-middleware-request-x-next-intl-locale') || defaultLocale;
 
-  // const pathname = rewrittenPath ? new URL(rewrittenPath).pathname : url.pathname;
+  // 2. Get the current URL and the token status.
+  const url = request.nextUrl.clone();
+  const token = request.cookies.has(AUTH_TOKEN); // Check if the auth token cookie exists
 
-  //   const authPaths = routing.locales.map(locale => `/${locale}${ROUTES.LOGIN}`);
-    
-  //   if (!authPaths.includes(pathname)) {
-  //     if (!token) {
-  //       url.pathname = detectedLocale === defaultLocale ? ROUTES.LOGIN : `/${detectedLocale}${ROUTES.LOGIN}`;
-  //       return NextResponse.redirect(url);
-  //     }
-  //   }else{
-  //     if (token) {
-  //       url.pathname = detectedLocale === defaultLocale ? ROUTES.HOME : `/${detectedLocale}${ROUTES.HOME}`;
-  //       return NextResponse.redirect(url);
-  //     }
-  //   }
+  // 3. Extract the rewritten path and detected locale from next-intl's response headers.
+  // The rewrittenPath is the path *after* next-intl has processed it (e.g., '/login' if the original was '/en/login').
+  const rewrittenPath = response.headers.get('x-middleware-rewrite');
+  const detectedLocale = response.headers.get('x-middleware-request-x-next-intl-locale') || routing.defaultLocale;
 
+  // 4. Determine the effective pathname for our logic.
+  // We use the rewrittenPath if available, otherwise the original URL's pathname.
+  // This ensures we're checking the path *without* the locale prefix for our auth logic.
+  const pathname = rewrittenPath ? new URL(rewrittenPath).pathname : url.pathname;
+
+  // --- Authentication and Redirection Logic ---
+
+  // Case 1: User is authenticated (token exists)
+  if (token) {
+    // If an authenticated user tries to access a public authentication-related route (e.g., /login, /register),
+    // redirect them to a private route (e.g., dashboard).
+    if (isPublicRoute(pathname, detectedLocale)) {
+      const redirectUrl = new URL(`${detectedLocale}${AUTHED_ROUTES_REDIRECT_TO}`, url.origin);
+      return NextResponse.redirect(redirectUrl);
+    }
+  }
+  // Case 2: User is NOT authenticated (no token)
+  else {
+    // If an unauthenticated user tries to access a private route,
+    // redirect them to the login page.
+    if (!isPublicRoute(pathname, detectedLocale)) {
+      const redirectUrl = new URL(`${detectedLocale}${PRIVATE_ROUTES_REDIRECT_TO}`, url.origin);
+      return NextResponse.redirect(redirectUrl);
+    }
+  }
+
+  // 5. If no specific redirection is needed based on authentication,
+  // return the response generated by next-intl.
+  // This allows next-intl to continue handling locale-based rewrites and other functionalities.
   return response;
 }
 
+// --- Middleware Matcher (Optional but Recommended) ---
+
+// This matcher tells Next.js which paths should run this middleware.
+// It's crucial for performance as it prevents the middleware from running on static assets, API routes, etc.
+// Adjust this regex based on your project structure.
 export const config = {
   matcher: [
-    '/((?!api|_next|_vercel|.*\\..*).*)',
-    '/([\\w-]+)?/users/(.+)'
-  ] 
+    // Match all request paths except for:
+    // 1. Static files (e.g., /_next/static/, /_next/image/)
+    // 2. Public folder assets (e.g., /favicon.ico)
+    // 3. API routes (e.g., /api/)
+    // 4. Any other paths you want to exclude from middleware processing.
+    //'/((?!_next/static|_next/image|favicon.ico|api).*)',
+    '/((?!api|_next|_vercel|.*\\..*).*)'
+  ],
 };

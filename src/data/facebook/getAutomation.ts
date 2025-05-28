@@ -6,6 +6,7 @@ import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 interface AutomationQueryParams {
   search?:string;
   account?:string;
+  active?:string;
 }
 
 /*-------- Accounts -----------*/
@@ -13,9 +14,10 @@ const GetAutomations = async (params : AutomationQueryParams, pageParam: number)
     const {
         search = '',
         account = '',
+        active = '',
     } = params || {};
 
-    const fullUrl = `${API_ENDPOINTS.FB_AUTO_REPLY_LIST}/${account}/?search=${search}&page=${pageParam}`;
+    const fullUrl = `${API_ENDPOINTS.FB_AUTO_REPLY_LIST}/${account}/?search=${search}&active=${active}&page=${pageParam}`;
 
     const { data } = await ApiCore.request(fullUrl);
 return data;

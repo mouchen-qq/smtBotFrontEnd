@@ -23,12 +23,17 @@ export default function Index() {
                     <div className='text-center text-sm my-2'>{t('Or')}</div>
                     <RegisterForm />
                     <div className='flex items-center gap-1 text-xs py-3'>
-                        <span>Already have an account?</span>
-                        <Link href={ROUTES.LOGIN} className='font-semibold underline text-blue-500 hover:text-blue-300 duration-200'>Login</Link>
+                        <span>{t('Already have an account?')}</span>
+                        <Link href={ROUTES.LOGIN} className='font-semibold underline text-blue-500 hover:text-blue-300 duration-200'>
+                            {t('Login')}
+                        </Link>
                     </div>
                 </div>
-                <div className='p-2'>
-                    <span className='text-xs text-zinc-600'>© 2020, SmtPlus - Privacy policy</span>
+                <div className='p-3 flex items-center gap-1'>
+                    <span className='text-xs text-gray-600 hover:underline cursor-pointer hidden'>العربية</span>
+                    <span className='text-xs text-gray-600'>© {new Date().getFullYear()}, SmtPlus - 
+                        <Link href={ROUTES.PRIVACY_POLICY}>{t('Privacy policy')}</Link>
+                    </span>
                 </div>
             </div>
         </div>

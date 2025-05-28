@@ -2,10 +2,10 @@ import {defineRouting} from 'next-intl/routing';
 import {createNavigation} from 'next-intl/navigation';
  
 export const routing = defineRouting({
-
-  locales: ['en'],
-  defaultLocale: 'en',
-  localePrefix: 'as-needed'
+  locales: ['ar', 'en'],
+  defaultLocale: 'ar',
+  localePrefix: 'as-needed',
+  localeDetection: false,
 });
  
 export const {Link, redirect, usePathname, useRouter} =
