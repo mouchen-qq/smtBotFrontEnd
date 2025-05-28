@@ -1,7 +1,6 @@
 "use client";
 import { API_ENDPOINTS } from '@/utils/api/endpoints';
 import UseCustomMutation from '@/utils/hook/useMutation';
-import { YupObject } from '@/utils/validation/validationSchemas'
 import { ErrorMessage, Form, Formik, FormikHelpers } from 'formik'
 import { useTranslations } from 'next-intl';
 import React from 'react'
@@ -43,8 +42,8 @@ const validationSchema = Yup.object().shape({
 const getInitialFormValues = (accountData: AccountItem | null) => ({
   account: accountData?.tracking,
   name: "",
-  post_replies: "all",
-  comment_replies: "all",
+  post_replies: "all" as "all",
+  comment_replies: "all" as "all",
   like_comment: true,
   enable_replies:false,
   delay_between_replies: {
@@ -116,7 +115,7 @@ const NewReplyForm:React.FC<NewReplyFormProps> = ({
                     <Form>
                     
                     <div className='flex justify-between items-center mb-5'>
-                        <h3 className='text-2xl font-semibold text-gray-800'>{formData ? 'Edit auto reply' : 'New auto reply'}</h3>
+                        <h3 className='text-2xl font-semibold text-gray-800'>{formData ? t('Edit auto reply') : t('New auto reply')}</h3>
                         <Button
                           type="primary"
                           icon={<i className="ri-save-3-line text-lg"></i>}
@@ -125,16 +124,16 @@ const NewReplyForm:React.FC<NewReplyFormProps> = ({
                           size='large'
                           htmlType='submit'
                         >
-                          Save
+                          {t('Save')}
                         </Button>
                     </div>
                     {/* TITLE SECTION*/}
                     
                     <div className='bg-white p-3 rounded-xl mb-3'>
-                        <h3 className='text-lg font-light text-zinc-800 mb-1 flex items-center gap-1'><i className="ri-signpost-fill"></i>TITLE</h3>
+                        <h3 className='text-lg font-light text-zinc-800 mb-1 flex items-center gap-1 uppercase'><i className="ri-signpost-fill"></i>{t('Title')}</h3>
                         <Input 
                           name='name' 
-                          placeholder="Insert title" 
+                          placeholder={t('Insert title')} 
                           size="large" 
                           value={values.name} 
                           onChange={(e) => setFieldValue("name", e.target.value)} 

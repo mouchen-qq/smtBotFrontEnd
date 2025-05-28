@@ -31,15 +31,15 @@ export const PanelProvider = ({ children, pageid }: { children: ReactNode, pagei
     }
   }, [error, router]);
   
-  if (error) {
-    return null;
-  }
-
   if (isPending) {
     return <MainLoader />;
   }
 
   if (!accountData) {
+    return null;
+  }
+
+  if (error) {
     return null;
   }
 

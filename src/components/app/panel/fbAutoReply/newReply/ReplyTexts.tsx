@@ -7,6 +7,7 @@ import { delayOptions } from '@/data/static/selectOptions';
 import { useState, ChangeEvent, MouseEvent, useRef, useEffect } from "react";
 import { FaceSmileIcon, PlusIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import { DelayBetweenReplies, NewAutoReplyProps } from "@/utils/types";
+import { useTranslations } from "next-intl";
 
 interface ReplyTextsProps {
   //replies: string[];
@@ -22,6 +23,8 @@ const ReplyTexts:React.FC<ReplyTextsProps> = ({formValues, setFieldValue, errors
     const [pickerDisplay, isPickerDisplay] = useState<boolean>(false);
     const [pickerPosition, setPickerPosition] = useState<string>();
     const focusedRef = useRef<HTMLDivElement | null>(null);
+
+    const t = useTranslations();
 
     const replies = formValues.replies || [];
     const handleInputChange = (index: number, event: ChangeEvent<HTMLTextAreaElement>) => {
@@ -89,17 +92,17 @@ const ReplyTexts:React.FC<ReplyTextsProps> = ({formValues, setFieldValue, errors
   return (
     <div>
         <div className='bg-white p-3 rounded-xl mb-3 space-y-2'>
-            <h3 className='text-lg font-light text-zinc-800 flex items-center gap-1'><i className="ri-chat-1-fill"></i>REPLIES</h3>
+            <h3 className='text-lg font-light text-zinc-800 flex items-center gap-1'><i className="ri-chat-1-fill"></i>{t('Replies')}</h3>
             <div>
                 <span className="text-sm text-gray-600 mb-1 flex items-center gap-1">
                     <Switch checked={formValues?.like_comment} onChange={() => setFieldValue('like_comment',!formValues?.like_comment)} />
-                    Like Comment
+                    {t('Like Comment')}
                     <i className={`${formValues?.like_comment ? 'text-blue-500' : 'text-zinc-300'} text-lg ri-thumb-up-fill`}></i>
                 </span>
                 <span className="text-sm text-gray-600 mb-1 flex items-center gap-1">
                     <Switch checked={formValues?.delay_between_replies?.enabled} onChange={(e) => handleDelayChange("enabled", !formValues?.delay_between_replies?.enabled)} />
-                    Delay between replies
-                    <Tooltip title="Set a delay between each automated reply to make comments look natural and help avoid potential Facebook restrictions">
+                    {t('Delay between replies')}
+                    <Tooltip title={t('Set a delay between each automated reply to make comments look natural and help avoid potential Facebook restrictions')}>
                         <i className="text-lg text-mainColor ri-information-2-line"></i>
                     </Tooltip>
                 </span>
@@ -110,18 +113,18 @@ const ReplyTexts:React.FC<ReplyTextsProps> = ({formValues, setFieldValue, errors
                             defaultValue={formValues?.delay_between_replies?.selected || 'seconds'}
                             style={{ width: 140 }}
                             onChange={(value) => handleDelayChange('selected', value)}
-                            options={delayOptions}
+                            options={delayOptions(t)}
                         />
                     </div>
                 ) : ''}
             </div>
             <span className="text-sm text-gray-600 mb-1 flex items-center gap-1">
                 <Switch checked={formValues?.enable_replies} onChange={() => setFieldValue('enable_replies',!formValues?.enable_replies)} />
-                Enable Replies
+                {t('Enable Replies')}
             </span>
             {formValues?.enable_replies ? (
                 <>
-                    <p className="uppercase text-xs text-gray-600 block mb-1">Replies 
+                    <p className="uppercase text-xs text-gray-600 block mb-1">{t('Replies')} 
                         {touched.replies && errors.replies && (
                             <div className="text-red-500 text-sm">{errors.replyText}</div>
                         )}
@@ -131,7 +134,7 @@ const ReplyTexts:React.FC<ReplyTextsProps> = ({formValues, setFieldValue, errors
                         
                         <div className="w-full relative">
                             <TextArea 
-                                placeholder="Make new reply" 
+                                placeholder={t('Make new reply')} 
                                 autoSize={{ minRows: 1, maxRows: 6 }} 
                                 size="large" 
                                 value={input} 
@@ -170,11 +173,11 @@ const ReplyTexts:React.FC<ReplyTextsProps> = ({formValues, setFieldValue, errors
                 <div className="flex items-center justify-start gap-2">
                     <Button onClick={handleAddInput} color="purple" variant="solid" className="flex items-center gap-1 px-1.5 py-1">
                         <PlusIcon className='w-4' />
-                        Add new reply
+                        {t('Make new reply')}
                     </Button>
                     <Button color="default" variant="solid" className="flex items-center gap-1 px-1.5 py-1">
                         <i className="ri-ai-generate"></i>
-                        Generate replies
+                        {t('Generate replies')}
                     </Button>
                 </div>
                 </>

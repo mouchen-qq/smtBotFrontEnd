@@ -105,24 +105,24 @@ const AddAccount:React.FC<AddAccountProps> = ({refetchAccountList}) => {
     };
 
   return (
-    <div className='relative' ref={dropdownRef}>
-        <button onClick={toggleMenu} className='bg-mainColor hover:opacity-80 duration-200 h-[44px] px-6 rounded-xl text-white flex items-center gap-1'>
+    <div className='relative flex-none' ref={dropdownRef}>
+        <button onClick={toggleMenu} className='bg-mainColor hover:opacity-80 duration-200 h-[44px] md:px-6 px-4 rounded-xl text-white flex items-center gap-1 md:text-base text-sm'>
             {loading ?
               <Spinner ClassNames='w-5 h-5' />
               :
               <PlusIcon className='w-5 h-5' />
             }
-            New account
+            <span className='md:block hidden'>{t('New account')}</span>
         </button>
-        <div className={`z-[1] absolute w-56 bg-white p-2 mt-2 rounded-3xl shadow-lg overflow-hidden duration-200 left-1/2 transform -translate-x-1/2 ${ isMenuOpen ? 'visible opacity-100' : 'invisible opacity-0'}`}>
+        <div className={`z-[1] absolute md:w-52 bg-white md:p-2 p-1 mt-2 md:rounded-3xl rounded-xl shadow-lg overflow-hidden duration-200 md:left-1/2 md:rtl:left-1/2 ltr:right-0 rtl:left-0 md:transform md:-translate-x-1/2 ${ isMenuOpen ? 'visible opacity-100' : 'invisible opacity-0'}`}>
               <ul className=" text-zinc-900 text-sm">
-                <li onClick={() => handleFacebookSelected()} className='cursor-pointer flex items-center gap-2 p-3 opacity-70 hover:opacity-100 hover:font-semibold hover:bg-zinc-100 rounded-2xl'>
+                <li onClick={() => handleFacebookSelected()} className='cursor-pointer flex items-center gap-2 p-3 opacity-70 hover:opacity-100 hover:font-semibold hover:bg-zinc-100 md:rounded-2xl rounded-xl md:text-base text-sm'>
                   <FacebookSvg classNames='h-5' />
-                  Facebook page
+                  <span className='whitespace-nowrap'>Facebook page</span>
                 </li>
-                <li className='hidden cursor-pointer flex items-center gap-2 p-3 opacity-70 hover:opacity-100 hover:font-semibold hover:bg-zinc-100 rounded-2xl'>
+                <li className='hidden cursor-pointer flex items-center gap-2 p-3 opacity-70 hover:opacity-100 hover:font-semibold hover:bg-zinc-100 md:rounded-2xl rounded-xl md:text-base text-sm'>
                   <TelegramSvg classNames='h-5' />
-                  Telegram account
+                  <span className='whitespace-nowrap'>Telegram account</span>
                 </li>
             </ul>
         </div>

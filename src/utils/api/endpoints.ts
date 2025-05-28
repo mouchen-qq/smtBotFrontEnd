@@ -11,6 +11,8 @@ export const API_ENDPOINTS = {
   DELETE_ACCOUNT: (id: string) => `account/${id}`,
   FB_POSTS: "FbPosts",
   FB_AUTO_REPLY_LIST:"fb-auto-reply-list",
-  FB_AUTO_REPLY_NEW:(id:string) => `fb-auto-reply/${id}/new`
+  FB_AUTO_REPLY_NEW:(id:string) => `fb-auto-reply/${id}/new`,
+  FB_AUTO_REPLY_ID:(id:number) => `fb-auto-reply/${id}`,
+  FB_AUTO_REPLY_ID_ACTIVE:(id:number) => `fb-auto-reply/${id}/active`,
   
 };

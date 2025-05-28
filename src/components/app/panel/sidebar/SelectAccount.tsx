@@ -1,7 +1,5 @@
 "use client";
 import SidebarAccountsSkeleton from '@/components/skeleton/account/SidebarAccountsSkeleton';
-import InputSearch from '@/components/ui/inputs/InputSearch';
-import Skeleton from '@/components/ui/Skeleton';
 import { useAccountsListQuery } from '@/data/accounts/GetAccount';
 import { usePanelContext } from '@/providers/PanelProvider';
 import { ROUTES } from '@/utils/routes';
@@ -56,7 +54,7 @@ export default function SelectAccount() {
             <div className='flex gap-1.5 items-center'>
                 <img src={accountData?.image} alt={accountData?.title} className='w-9 h-9 rounded-md' />
                 <div>
-                    <span className='text-[10px] block text-zinc-500'>Account</span>
+                    <span className='text-[10px] block text-zinc-500'>{t('Account')}</span>
                     <span className='text-xs'>{accountData?.title}</span>
                 </div>
             </div>
@@ -64,12 +62,12 @@ export default function SelectAccount() {
                 <i className="ri-arrow-down-s-line"></i>
             </span>
         </div>
-        <div className={`z-[1] max-h-[250px] absolute w-72 bg-white p-2 left-0 mt-1 rounded-xl shadow-lg overflow-hidden duration-200 ${ isMenuOpen ? 'visible opacity-100' : 'invisible opacity-0'}`}>
+        <div className={`z-[1] max-h-[250px] absolute md:w-72 w-full bg-white p-2 ltr:left-0 rtl:right-0 mt-1 rounded-xl shadow-lg overflow-hidden duration-200 ${ isMenuOpen ? 'visible opacity-100' : 'invisible opacity-0'}`}>
             <div className='mb-1 flex justify-end'>
                 <Link href={ROUTES.ACCOUNTS}>
                     <span className='inline-flex items-center gap-1 text-mainColor group border-mainColor'>
-                        <span className='group-hover:underline text-sm'>See All</span>
-                        <ArrowUpRightIcon className="h-3 w-3" />
+                        <span className='group-hover:underline text-sm'>{t('See All')}</span>
+                        <ArrowUpRightIcon className="h-3 w-3 rtl:-rotate-90" />
                     </span>
                 </Link>
             </div>
@@ -82,7 +80,7 @@ export default function SelectAccount() {
                         id="default-search" 
                         autoComplete='off' 
                         className="bg-zinc-200 pl-12 pr-4 py-2.5 text-sm rounded-xl w-full outline-none" 
-                        placeholder="Search"
+                        placeholder={t('Search')}
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}    
                     />
@@ -110,7 +108,10 @@ export default function SelectAccount() {
                     ))
                 :
                 <div className='text-center text-sm py-6'>
-                    {t('No data found')}
+                    <div className='flex justify-center mb-2'>
+                        <img src="/images/empty-filter.png" alt="Empty Data icon" className='h-14' />
+                    </div>
+                    {t('No Data Found!')}
                 </div>
             :
                 <SidebarAccountsSkeleton />

@@ -1,14 +1,13 @@
 "use client";
-import InputSearch from '@/components/ui/inputs/InputSearch';
 import { useFbPostsQuery } from '@/data/facebook/getPage';
 import { usePanelContext } from '@/providers/PanelProvider';
 import { API_ENDPOINTS } from '@/utils/api/endpoints';
 import { FACEBOOK_URL } from '@/utils/constants';
 import { FbPostItem, NewAutoReplyProps } from '@/utils/types';
-import { CheckOutlined, HeartFilled, HeartOutlined, LoadingOutlined } from '@ant-design/icons';
+import { CheckOutlined, LoadingOutlined } from '@ant-design/icons';
 import { PlusIcon } from '@heroicons/react/24/outline';
 import { useQueryClient } from '@tanstack/react-query';
-import { Button, Checkbox, Modal, Select, Spin } from 'antd';
+import { Button, Modal, Select, Spin } from 'antd';
 import { FormikHelpers } from 'formik';
 import { useTranslations } from 'next-intl'; 
 import Link from 'next/link';
@@ -78,14 +77,14 @@ const PostSection:React.FC<PostSectionProps> = ({formValues, setFieldValue}) => 
 
   return (
     <div className='flex items-center gap-2 mb-3 bg-white p-3 rounded-xl'>
-      <h3 className='text-lg font-light text-zinc-800 flex items-center gap-1'><i className="ri-function-fill"></i>POSTS</h3>
+      <h3 className='text-lg font-light text-zinc-800 flex items-center gap-1 uppercase'><i className="ri-function-fill"></i>{t('Posts')}</h3>
       <Select
           defaultValue={formValues.post_replies}
           style={{ width: 150 }}
           onChange={(value) => setFieldValue("post_replies", value)}
           options={[
-              { value: 'all', label: 'All Posts' },
-              { value: 'specific', label: 'Specific posts' },
+              { value: 'all', label: t('All Posts') },
+              { value: 'specific', label: t('Specific posts') },
           ]}
       />
       {formValues.post_replies == 'specific' &&
@@ -93,44 +92,46 @@ const PostSection:React.FC<PostSectionProps> = ({formValues, setFieldValue}) => 
         <div className='relative flex items-center gap-1'>
           <Button type='primary' className='px-3 py-3' onClick={showModal}> 
             <PlusIcon className='w-4 h-4'/>
-            Select Posts
+            <span className='md:block hidden'>{t('Select Posts')}</span>
           </Button>
           {formValues.posts.length > 0 && 
-            <span className='bg-rose-500 text-white px-1.5 h-5 rounded-full block absolute text-sm -top-3 -right-2'>{Object.values(formValues.posts).filter(Boolean).length}</span>
+            <span className='bg-rose-500 text-white px-1.5 h-5 rounded-full block absolute text-sm -top-3 ltr:-right-2 rtl:-left-2'>{Object.values(formValues.posts).filter(Boolean).length}</span>
           }
         </div>
-
         <Modal
+          style={{ top: 20 }}
           open={isModalOpen}
-          title="Select Posts"
+          title={t('Select Posts')}
           onOk={handleOk}
           onCancel={handleCancel}
           bodyStyle={{ minHeight: "200px", maxHeight: "500px", overflowY: "hidden" }}
           footer={!isLoading && [
             <Button key="newPost" color="default" variant="outlined" loading={false} icon={<i className="ri-add-line"></i>}>
-              <Link href={`${FACEBOOK_URL}/${accountData?.page_id}`} target='_blank'>{t('New post')}</Link>
+              <Link href={`${FACEBOOK_URL}/${accountData?.page_id}`} target='_blank'>
+              {t('New')}
+              </Link>
             </Button>,
             <Button key="loading" color="default" variant="outlined" loading={false} onClick={refetchPages} icon={<i className="ri-restart-line"></i>}>
-              {t('Refrech')}
+              <span >{t('Refrech')}</span>
             </Button>,
             <Button key="submit" type="primary" loading={false} onClick={handleOk} icon={<i className="ri-save-line"></i>}>
-              Save
+              {t('Save')}
             </Button>,
           ]}
         >
-          <div className="mb-5 space-x-5 flex items-center">
+          <div className="mb-5 gap-2 flex items-center ">
             <button
               className={`py-1 flex items-center gap-1 ${activeTab === 0 ? 'text-mainColor border-b-[2px] border-mainColor' : ''}`}
               onClick={() => handleTabClick(0)}
             >
-              All Posts
+              {t('All Posts')}
             </button>
             <button
               className={`py-1 flex items-center gap-1 ${activeTab === 1 ? 'text-mainColor border-b-[2px] border-mainColor' : ''}`}
               onClick={() => handleTabClick(1)}
             >
               <i className="ri-links-line"></i>
-              Url Post
+              {t('Url Post')}
             </button>
           </div>
 
@@ -154,7 +155,7 @@ const PostSection:React.FC<PostSectionProps> = ({formValues, setFieldValue}) => 
                                               {formValues.posts.includes(fbPost?.id) &&
                                                 <CheckOutlined />
                                               }
-                                              {!formValues.posts.includes(fbPost?.id) && 'check'}
+                                              {!formValues.posts.includes(fbPost?.id) && t('check')}
                                             </Button>
                                           </div>
                                           <div>
@@ -180,7 +181,7 @@ const PostSection:React.FC<PostSectionProps> = ({formValues, setFieldValue}) => 
                                                   ) : (
                                                     <div className='w-16 h-16 flex-none rounded-md border border-zinc-300 flex flex-col justify-center items-center'>
                                                         <i className="ri-image-line text-xl text-zinc-400"></i>
-                                                        <span className='text-zinc-500 text-xs'>No Image</span>
+                                                        <span className='text-zinc-500 text-xs'>{t('No Image')}</span>
                                                     </div>
                                                   )}
                                                   <div className="absolute inset-0 bg-white bg-opacity-80 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
@@ -189,7 +190,7 @@ const PostSection:React.FC<PostSectionProps> = ({formValues, setFieldValue}) => 
                                                 </Link>
                                           </div>
                                           <div className='flex h-full flex-col flex-grow'>
-                                            <p className='text-sm'>{fbPost?.message || 'No Text'}</p>
+                                            <p className='text-sm'>{fbPost?.message || t('No Text')}</p>
                                             <div className='flex-grow'></div>
                                             <span className='text-xs text-zinc-500'>{fbPost?.created_time}</span>
                                           </div>
@@ -223,7 +224,7 @@ const PostSection:React.FC<PostSectionProps> = ({formValues, setFieldValue}) => 
                   placeholder='Search by post url'
                  />
               </div> */}
-              soon
+              قريبا
             </div>
           }
         </div>

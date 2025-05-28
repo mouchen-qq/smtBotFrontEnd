@@ -2,6 +2,7 @@ import Button from '@/components/ui/Button';
 import { API_ENDPOINTS } from '@/utils/api/endpoints';
 import UseCustomMutation from '@/utils/hook/useMutation';
 import { FbPagesListItem } from '@/utils/types'
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import React from 'react'
 import toast from 'react-hot-toast';
@@ -14,6 +15,7 @@ interface FacebookPageInfoProps{
 
 const FacebookPageInfo:React.FC<FacebookPageInfoProps> = ({fbPage, refetchAccountList, handleCancel}) => {
 
+    const t = useTranslations();
     const { mutate: connectFbPage, isPending: connectFbPageLoading } = UseCustomMutation(API_ENDPOINTS.NEW_FB_ACCOUNT);
     const handlePageConnect = (id: number) => {
         connectFbPage({id},
@@ -38,7 +40,7 @@ const FacebookPageInfo:React.FC<FacebookPageInfoProps> = ({fbPage, refetchAccoun
         </div>
         <div>
             <Button size='sm' onClick={() => handlePageConnect(fbPage.id)} disabled={fbPage.connected} loading={connectFbPageLoading}>
-                {fbPage.connected ? 'Connected' : 'Connect'}
+                {fbPage.connected ? t('Connected') : t('Connect')}
             </Button>
         </div>
     </div>

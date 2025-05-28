@@ -1,3 +1,4 @@
+import { UAParser } from "ua-parser-js";
 
 
 export const cancelEnterSubmit = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -5,3 +6,8 @@ export const cancelEnterSubmit = (e: React.KeyboardEvent<HTMLInputElement>) => {
         e.preventDefault();
     }
 };
+
+export function isMobileFromUserAgent(userAgent: string): boolean {
+  const parser = new UAParser(userAgent);
+  return parser.getDevice().type === 'mobile';
+}

@@ -2,7 +2,7 @@
 
 import ApiCore from "@/utils/api/apiCore";
 import { API_ENDPOINTS } from "@/utils/api/endpoints";
-import { QueryClient, useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 
 interface FbUserListParams {
   nextPage?:string;

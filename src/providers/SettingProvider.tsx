@@ -1,43 +1,43 @@
-"use client";
-import { createContext, useContext, useEffect, useState } from 'react';
-import { SettingItem } from '@/utils/types';
-import { useSettingQuery } from '@/data/getSetting';
+// "use client";
+// import { createContext, useContext, useEffect, useState } from 'react';
+// import { SettingItem } from '@/utils/types';
+// import { useSettingQuery } from '@/data/getSetting';
 
-interface SettingContextType {
-  //refetch: () => void;
-  settingData : SettingItem| null;
-}
+// interface SettingContextType {
+//   //refetch: () => void;
+//   settingData : SettingItem| null;
+// }
 
-export const SettingContext = createContext<SettingContextType | null>(null);
+// export const SettingContext = createContext<SettingContextType | null>(null);
 
-interface SettingProviderProps {
-  children: React.ReactNode;
-} 
+// interface SettingProviderProps {
+//   children: React.ReactNode;
+// } 
 
-export default function SettingProvider({ children }: SettingProviderProps) {
+// export default function SettingProvider({ children }: SettingProviderProps) {
 
-  const { data, isPending } = useSettingQuery();
+//   const { data, isPending } = useSettingQuery();
 
-  const [settingData, setSettingData] = useState<SettingItem | null>(null);
+//   const [settingData, setSettingData] = useState<SettingItem | null>(null);
 
   
-  useEffect(() => {
-    if (data) {
-      setSettingData(data);
-    }
-  }, [data]);
+//   useEffect(() => {
+//     if (data) {
+//       setSettingData(data);
+//     }
+//   }, [data]);
 
-  return (
-    <SettingContext.Provider value={{ settingData }}>
-      {children}
-    </SettingContext.Provider>
-  );
-}
+//   return (
+//     <SettingContext.Provider value={{ settingData }}>
+//       {children}
+//     </SettingContext.Provider>
+//   );
+// }
 
-export function useSettings() {
-  const context = useContext(SettingContext);
-  if (!context) {
-    throw new Error("useSettings must be used within a SettingProvider");
-  }
-  return context;
-}
+// export function useSettings() {
+//   const context = useContext(SettingContext);
+//   if (!context) {
+//     throw new Error("useSettings must be used within a SettingProvider");
+//   }
+//   return context;
+// }
