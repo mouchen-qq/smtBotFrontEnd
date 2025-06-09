@@ -56,10 +56,8 @@ export default function AccountList() {
                         {!loading ?
                                 accounts?.pages?.some(page => page?.data?.length > 0) ? 
                                     <>
-                                        <div className='grid md:grid-cols-[50%,20%,20%,10%] grid-cols-[70%,15%,15%] pb-3 text-zinc-600 text-sm font-semibold'>
-                                            <div></div>
-                                            <div>{t('Type')}</div>
-                                            <div className='md:block hidden'>{t('Date added')}</div>
+                                        <div className='grid grid-cols-[85%,15%] pb-3 text-zinc-600 text-sm font-semibold'>
+                                            <div className='rtl:mr-5 ltr:ml-5'>{t('Account')}</div>
                                             <div className='text-center'>{t('Actions')}</div>
                                         </div>
                                         {accounts.pages.map((page, i) => (
@@ -79,7 +77,7 @@ export default function AccountList() {
                                                     loading={isFetchingNextPage}
 
                                                 >
-                                                    Load More
+                                                    [{t('Load more')}]
                                                 </Button>
                                             </div>
                                         )}

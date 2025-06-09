@@ -15,8 +15,6 @@ interface AccountCardProps {
     refetch?:() => void;
 }
 
-
-
 const AccountCard:React.FC<AccountCardProps> = ({ account, refetch }) => {
 
     const [open, setOpen] = React.useState<boolean>(false);
@@ -56,7 +54,7 @@ const AccountCard:React.FC<AccountCardProps> = ({ account, refetch }) => {
     const handleCancel = () => setOpen(false);
     
     return (
-        <div className='grid items-center md:grid-cols-[50%,20%,20%,10%] grid-cols-[70%,15%,15%] bg-white rounded-full md:h-16 h-14 mb-3'>
+        <div className='grid items-center grid-cols-[85%,15%] bg-white rounded-full md:h-16 h-14 mb-3'>
             <Modal
                 open={open}
                 title={t('Are you sure?')}
@@ -74,32 +72,36 @@ const AccountCard:React.FC<AccountCardProps> = ({ account, refetch }) => {
                 {t('Do you really want to delete this item?')}
             </Modal>
             <div>
-                <div className='flex items-center gap-2'>
-                    <img src={account.image} alt="" className='md:w-14 md:h-14 w-10 h-10 rounded-full ltr:ml-1.5 rtl:mr-1.5' />
-                    <div className='flex-none'>
-                        <Link 
-                            href={`${account.tracking}${ROUTES.PANEL}`} 
-                            onClick={() => window.location.href = `${account.tracking}${ROUTES.PANEL}`} 
-                            className='block md:text-[18px] text-[14px] font-semibold md:h-[23px] h-[15px] hover:opacity-80 duration-200'
-                        >
-                            {account.title}
-                        </Link>
-                        <span className='text-gray-700 md:text-sm text-xs'>{t('Connected to')} <Link href={`https://www.facebook.com/${account.page_id}`} className='underline' target='_blank'>{account.page_name}</Link></span>
+                <Link 
+                    href={`${account.tracking}${ROUTES.PANEL}`} 
+                    onClick={() => window.location.href = `${account.tracking}${ROUTES.PANEL}`} 
+                    className=''
+                >
+                    <div className='flex items-center gap-2'>
+                        <div className='relative'>
+                            <img src={account.image} alt="page image" className='md:w-14 md:h-14 w-10 h-10 rounded-full ltr:ml-1.5 rtl:mr-1.5' />
+                            <div className='absolute rtl:right-0 ltr:left-0 bottom-0 bg-blue-600 text-white md:w-6 w-4 md:h-6 h-4 flex justify-center items-center rounded-full'>
+                                <i className="ri-facebook-line"></i>
+                            </div>
+                        </div>
+                        <div className='flex-none flex flex-col gap-1'>
+                            <span className='block md:text-[18px] text-[14px] font-semibold md:h-[23px] h-[15px] hover:opacity-80 duration-200'>
+                                {account.title}
+                            </span>
+                            <div className='flex items-center gap-1'>
+                                <CalendarDaysIcon className='w-3 h-3 text-zinc-600' />
+                                <span className='text-xs'>{account.created_at}</span>
+                            </div>
+                        </div>
                     </div>
-                </div>
+                </Link>
             </div>
-            <div>
-                <div className='flex items-center gap-1'>
-                    <i className="ri-facebook-box-fill text-2xl text-mainColor"></i>
-                    <span className='md:block hidden'>Facebook</span>
-                </div>
-            </div>
-            <div className='md:block hidden'>
+            {/* <div className='hidden'>
                 <div className='flex items-center gap-1'>
                     <CalendarDaysIcon className='w-5 h-5 text-gray-600' />
                     <span className='text-sm'>{account.created_at}</span>
                 </div>
-            </div>
+            </div> */}
             <div className='flex justify-center'>
                 <div onClick={() => setOpen(true)} className='md:p-2 p-1 hover:bg-red-50 duration-150 rounded-xl bg-red-100 w-8 h-8 flex justify-center items-center cursor-pointer'>
                     <DeleteOutlined className='text-red-500' />

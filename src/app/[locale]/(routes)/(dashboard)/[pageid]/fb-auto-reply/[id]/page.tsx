@@ -1,5 +1,5 @@
 'use client';
-import NewReplyForm from '@/components/app/panel/fbAutoReply/newReply/NewReplyForm';
+import NewReplyForm from '@/components/app/panel/fbAutoReply/AddEditAutoReply';
 import { useAutomationQuery } from '@/data/facebook/getAutomation';
 import { panelRoutes, ROUTES } from '@/utils/routes';
 import { useRouter } from 'next/navigation';
@@ -39,10 +39,10 @@ export default function Index({ params }: { params: { pageid:string, id: number 
 
     return (
         <div>
-            <nav className="text-sm text-gray-500 flex items-center mb-2">
+            <nav className="text-xs flex items-center mb-2">
                 <Link href={panelRoutes(params.pageid).fbAutoReply} className="text-blue-500 hover:underline">{t('Auto Reply')}</Link>
                 <i className="ri-arrow-right-s-line"></i> 
-                <span className="text-gray-700">{automation?.data?.name}</span>
+                <span className="text-gray-500">{automation?.data?.name}</span>
             </nav>  
             <NewReplyForm formData={automation?.data} refetch={refetch} />
         </div>

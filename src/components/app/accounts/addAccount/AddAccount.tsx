@@ -118,7 +118,7 @@ const AddAccount:React.FC<AddAccountProps> = ({refetchAccountList}) => {
               <ul className=" text-zinc-900 text-sm">
                 <li onClick={() => handleFacebookSelected()} className='cursor-pointer flex items-center gap-2 p-3 opacity-70 hover:opacity-100 hover:font-semibold hover:bg-zinc-100 md:rounded-2xl rounded-xl md:text-base text-sm'>
                   <FacebookSvg classNames='h-5' />
-                  <span className='whitespace-nowrap'>Facebook page</span>
+                  <span className='whitespace-nowrap'>{t('Facebook page')}</span>
                 </li>
                 <li className='hidden cursor-pointer flex items-center gap-2 p-3 opacity-70 hover:opacity-100 hover:font-semibold hover:bg-zinc-100 md:rounded-2xl rounded-xl md:text-base text-sm'>
                   <TelegramSvg classNames='h-5' />

@@ -1,9 +1,9 @@
 import { Select } from 'antd';
 import React from 'react'
-import TagInput from './TagsInput';
 import { NewAutoReplyProps } from '@/utils/types';
 import { FormikHelpers } from 'formik';
 import { useTranslations } from 'next-intl';
+import TagInput from './TagsInput';
 
 interface CommentSectionProps {
   values: NewAutoReplyProps;

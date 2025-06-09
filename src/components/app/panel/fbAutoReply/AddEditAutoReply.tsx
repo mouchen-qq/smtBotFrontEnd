@@ -5,18 +5,18 @@ import { ErrorMessage, Form, Formik, FormikHelpers } from 'formik'
 import { useTranslations } from 'next-intl';
 import React from 'react'
 import * as Yup from "yup";
-import PostSection from './PostSection';
-import CommentSection from './CommentSection';
+import PostSection from './sections/PostSection';
+import CommentSection from './sections/CommentSection';
 import { Button, Input } from 'antd';
 import Spinner from '@/components/ui/Spinner';
 import { AccountItem, NewAutoReplyProps } from '@/utils/types';
 import { cancelEnterSubmit } from '@/utils/Helpers';
 import { usePanelContext } from '@/providers/PanelProvider';
-import ReplyTexts from './ReplyTexts';
+import ReplyTexts from './sections/ReplyTexts';
 import toast from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
 import { ROUTES } from '@/utils/routes';
-import SettingSection from './SettingSection';
+import SettingSection from './sections/SettingSection';
 
 const validationSchema = Yup.object().shape({
   name: Yup.string().required("Title is required"),
@@ -60,22 +60,23 @@ const getInitialFormValues = (accountData: AccountItem | null) => ({
   }
 });
 
-interface NewReplyFormProps {
+interface AddEditAutoReplyProps {
   formData?: NewAutoReplyProps;
   refetch?: () => void;
 }
 
-const NewReplyForm:React.FC<NewReplyFormProps> = ({
+const AddEditAutoReply:React.FC<AddEditAutoReplyProps> = ({
   formData,
   refetch
 }) => {
-
+  
   const { accountData } = usePanelContext();
 
   const initialFormValues = formData ? formData : getInitialFormValues(accountData);
 
   const t = useTranslations();
   const router = useRouter();
+  
 
   const urlAutoReply = formData ? 
     `${API_ENDPOINTS.FB_AUTO_REPLY_LIST}/${accountData?.tracking}/${formData?.id}` 
@@ -166,4 +167,4 @@ const NewReplyForm:React.FC<NewReplyFormProps> = ({
   )
 }
 
-export default NewReplyForm;
+export default AddEditAutoReply;

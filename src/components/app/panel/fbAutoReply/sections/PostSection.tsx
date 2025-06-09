@@ -11,7 +11,9 @@ import { Button, Modal, Select, Spin } from 'antd';
 import { FormikHelpers } from 'formik';
 import { useTranslations } from 'next-intl'; 
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import React, { useEffect, useRef, useState } from 'react'
+import PagePostCard from '../index/PagePostCard';
 
 interface PostSectionProps{
   formValues: NewAutoReplyProps;
@@ -22,7 +24,7 @@ const PostSection:React.FC<PostSectionProps> = ({formValues, setFieldValue}) => 
   
   const t = useTranslations();
 
-  const { accountData } = usePanelContext();
+  const { accountData } = usePanelContext();  
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -30,6 +32,16 @@ const PostSection:React.FC<PostSectionProps> = ({formValues, setFieldValue}) => 
   const [searchValue, setSearchValue] = useState<string>("");
   const popoverContentRef = useRef<HTMLDivElement>(null);
   const queryClient = useQueryClient();
+  const searchParams = useSearchParams();
+
+  const postId = searchParams.get('postId');
+
+  React.useEffect(() => {
+    if (postId && postId !== 'undefined') {
+      setFieldValue("post_replies", "specific");
+      setFieldValue("posts", [postId]);
+    }
+  },[postId]);
 
   //Api Call
   const fbPostFilter = {
@@ -74,12 +86,14 @@ const PostSection:React.FC<PostSectionProps> = ({formValues, setFieldValue}) => 
       }
   };
 
+  
 
   return (
     <div className='flex items-center gap-2 mb-3 bg-white p-3 rounded-xl'>
       <h3 className='text-lg font-light text-zinc-800 flex items-center gap-1 uppercase'><i className="ri-function-fill"></i>{t('Posts')}</h3>
       <Select
           defaultValue={formValues.post_replies}
+          value={formValues.post_replies}
           style={{ width: 150 }}
           onChange={(value) => setFieldValue("post_replies", value)}
           options={[
@@ -145,57 +159,33 @@ const PostSection:React.FC<PostSectionProps> = ({formValues, setFieldValue}) => 
               {!isLoading ?
                   data?.pages && data?.pages?.some(page => page?.data?.posts?.length > 0) ? 
                           data.pages.map((page, i) => (
-                              page?.data?.posts.map((fbPost: FbPostItem) => (
-                                  <div key={fbPost.id} className='' >
-                                    <div className='py-2 border-b border-zinc-300'>
-                                      <div className='inline-flex items-center gap-2'>
-                                        {/* <Checkbox checked={formValues.posts.includes(fbPost?.id)}  onClick={() => handleCheckboxChange(fbPost?.id)}/> */}
-                                          <div className='w-[60px] flex-none flex justify-center'>
-                                            <Button type={formValues.posts.includes(fbPost?.id) ? 'primary' : 'default'} size="small" onClick={() => handleCheckboxChange(fbPost?.id)}>
-                                              {formValues.posts.includes(fbPost?.id) &&
-                                                <CheckOutlined />
-                                              }
-                                              {!formValues.posts.includes(fbPost?.id) && t('check')}
-                                            </Button>
+                              page?.data?.posts.map((fbPost: FbPostItem, i:number) => (
+                                   <div key={fbPost.id} className="flex gap-2 bg-white rounded-lg p-2 mb-2">
+                                      <div className="w-20 h-20 bg-zinc-100 rounded-lg overflow-hidden">
+                                          {fbPost.picture || fbPost.full_picture ? 
+                                          <img src={fbPost.picture || fbPost.full_picture} alt="post image" className="w-full h-full object-cover" />
+                                          :
+                                          <div className='flex justify-center items-center h-full'>
+                                              <i className="ri-image-line text-4xl text-zinc-300"></i>
                                           </div>
-                                          <div>
-                                              <Link 
-                                                  href={`${FACEBOOK_URL}/${fbPost.id}`} 
-                                                  target="_blank" 
-                                                  rel="noopener noreferrer"
-                                                  className="relative group flex-none w-16 h-16 overflow-hidden rounded-md border border-zinc-300 flex items-center justify-center"
-                                                >
-                                                  {(fbPost.picture || fbPost.full_picture) ? (
-                                                    <>
-                                                      {fbPost.status_type === "added_video" && (
-                                                        <span className="text-white absolute top-1 right-1">
-                                                          <i className="ri-vidicon-line"></i>
-                                                        </span>
-                                                      )}
-                                                      <img 
-                                                        src={fbPost.picture || fbPost.full_picture} 
-                                                        alt="facebook post picture"
-                                                        className="object-cover w-full h-full"
-                                                      />
-                                                    </>
-                                                  ) : (
-                                                    <div className='w-16 h-16 flex-none rounded-md border border-zinc-300 flex flex-col justify-center items-center'>
-                                                        <i className="ri-image-line text-xl text-zinc-400"></i>
-                                                        <span className='text-zinc-500 text-xs'>{t('No Image')}</span>
-                                                    </div>
-                                                  )}
-                                                  <div className="absolute inset-0 bg-white bg-opacity-80 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                                                    <i className="ri-external-link-line text-xl text-black"></i>
-                                                  </div>
-                                                </Link>
-                                          </div>
-                                          <div className='flex h-full flex-col flex-grow'>
-                                            <p className='text-sm'>{fbPost?.message || t('No Text')}</p>
-                                            <div className='flex-grow'></div>
-                                            <span className='text-xs text-zinc-500'>{fbPost?.created_time}</span>
+                                          }
+                                      </div>
+                                      <div className="flex-1 flex flex-col h-20">
+                                          <h3 className="text-sm">{fbPost.message || t('No Text')}</h3>
+                                          <div className="flex-grow" />
+                                          <div className='flex items-center gap-1 text-zinc-700'>
+                                              <i className="ri-calendar-schedule-line"></i>
+                                              <span className='text-xs'>{fbPost.created_time}</span>
                                           </div>
                                       </div>
-                                    </div>
+                                      <div className="flex items-center">
+                                           <Button type={formValues.posts.includes(fbPost?.id) ? 'primary' : 'default'} size="middle" onClick={() => handleCheckboxChange(fbPost?.id)}>
+                                                {formValues.posts.includes(fbPost?.id) &&
+                                                  <CheckOutlined />
+                                                }
+                                                {!formValues.posts.includes(fbPost?.id) && t('check')}
+                                            </Button>
+                                      </div>
                                   </div>
                               ))
                           ))

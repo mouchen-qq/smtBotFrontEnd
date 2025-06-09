@@ -73,7 +73,7 @@ export default function Navbar() {
                 <li>
                     <Dropdown menu={{ items }} placement="bottomRight">
                         <div className="cursor-pointer flex items-center gap-0 px-3 py-1 rounded-xl hover:bg-zinc-100">
-                            <GlobalOutlined />
+                            <i className="ri-global-line text-xl"></i>
                             <i className="ri-arrow-drop-down-line"></i>
                         </div>
                     </Dropdown>

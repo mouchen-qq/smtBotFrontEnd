@@ -125,8 +125,15 @@ const FbAutoReplyCard:React.FC<FbAutoReplyCardProps> = ({
     ];
 
   return (
-    <>
-        <Link href={itemUrl} className='relative bg-white p-3 rounded-3xl hover:bg-zinc-50 duration-200'>
+    <div className='relative bg-white p-3 rounded-3xl hover:bg-zinc-50 duration-200'>
+        <div className='absolute top-2 left-2 z-10'>
+            <Dropdown open={open} onOpenChange={() => setOpen(false)} menu={{ items }} trigger={['click']}>
+                <div onClick={(e) => handleOpen(e)} className='cursor-pointer hover:bg-zinc-200 rounded-full p-1'>
+                    <EllipsisHorizontalIcon className='w-6 text-zinc-800' />
+                </div>
+            </Dropdown>
+        </div>
+        <Link href={itemUrl} className=''>
             <div className='mb-1 flex justify-between items-center gap-2'>
                 {automation.active ?
                     <span className='bg-green-200 text-green-800 px-2 py-1 rounded-xl text-xs inline-block'>
@@ -141,13 +148,7 @@ const FbAutoReplyCard:React.FC<FbAutoReplyCardProps> = ({
                     
                 }
                 
-                <div className=''>
-                    <Dropdown open={open} onOpenChange={() => setOpen(false)} menu={{ items }} trigger={['click']}>
-                        <div onClick={(e) => handleOpen(e)} className='cursor-pointer hover:bg-zinc-200 rounded-full p-1'>
-                            <EllipsisHorizontalIcon className='w-6 text-zinc-800' />
-                        </div>
-                    </Dropdown>
-                </div>
+                
             </div>
             <h4 className='text-sm font-medium mb-3 line-clamp-2'>{automation?.name}</h4>
             <div className='flex items-center justify-between gap-1'>
@@ -194,7 +195,7 @@ const FbAutoReplyCard:React.FC<FbAutoReplyCardProps> = ({
             {t('Do you really want to set this item as')} {automation?.active ? t('Unactive') : t('Active')}?
         </Modal>
 
-    </>
+    </div>
   )
 }
 
