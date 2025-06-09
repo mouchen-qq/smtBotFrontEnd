@@ -17,7 +17,7 @@ const GetAutomations = async (params : AutomationQueryParams, pageParam: number)
         active = '',
     } = params || {};
 
-    const fullUrl = `${API_ENDPOINTS.FB_AUTO_REPLY_LIST}/${account}/?search=${search}&active=${active}&page=${pageParam}`;
+    const fullUrl = `${API_ENDPOINTS.FB_AUTO_REPLY_LIST}/${account}?search=${search}&active=${active}&page=${pageParam}`;
 
     const { data } = await ApiCore.request(fullUrl);
 return data;
